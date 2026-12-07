@@ -1,0 +1,38 @@
+# Topologia psotnic: hub <- slave <- leaf. Un bot che si collega all'hub DEVE essere slave;
+# i leaf si collegano a uno slave (HUB="ip_slave porta pass handle_slave").
+# Tutti i nodi devono usare la STESSA immagine (hash/seed dipendono dalla build).
+x-common: &c
+  image: ghcr.io/lucentw/psotnic-docker:latest
+  init: true
+  restart: unless-stopped
+services:
+  hub:                              # macchina A
+    <<: *c
+    ports: ["9000:9000"]
+    volumes: [hub:/data]            # userlist (hub.ul) persistente
+    environment:
+      NICK: hub
+      LISTEN: 9000
+      OWNERPASS: cambiami           # pass d'accesso alla partyline (telnet hub 9000)
+      OWNER: admin                  # owner creato al primo avvio
+      OWNER_PASS: cambiami12        # >= 8 caratteri
+      BOTS: "slave1:passslave1:s,leaf1:passleaf1:l"   # nome:pass:ruolo, creati sull'hub
+      SERVERS: "irc.example.org 6667"
+  slave1:                           # macchina B (qui hostname compose; altrove: IP pubblico dell'hub)
+    <<: *c
+    ports: ["8000:8000"]
+    volumes: [slave1:/data]
+    environment:
+      NICK: slave1
+      LISTEN: 8000
+      HUB: "hub 9000 passslave1"
+      SERVERS: "irc.example.org 6667"
+  leaf1:                            # macchina C
+    <<: *c
+    volumes: [leaf1:/data]
+    environment:
+      NICK: leaf1
+      HUB: "slave1 8000 passleaf1 slave1"   # ip porta pass handle-slave
+      SERVERS: "irc.example.org 6667"
+      # EXTRA: "ctcptype 5"                 # qualsiasi altra direttiva, una per riga
+volumes: {hub: {}, slave1: {}, leaf1: {}}
