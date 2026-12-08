@@ -24,7 +24,9 @@ conf=/data/$NICK.conf
   unset IFS
   [ -z "${EXTRA:-}" ] || printf '%s\n' "$EXTRA"   # raw lines, newline-separated
 } > "$conf"
-psotnic -c "$conf" >/dev/null && rm -f "$conf.dec"   # config must be encrypted; drop plaintext copy
+# la config deve essere cifrata; se psotnic la rifiuta (es. host non risolvibile) mostra l'errore e fermati
+psotnic -c "$conf" || { echo "[entrypoint] config rifiutata da psotnic: vedi l'errore sopra" >&2; exit 1; }
+rm -f "$conf.dec"
 # hub: crea owner + bot (BOTS="nome:pass[:s|l],...") in background mentre il bot parte
 if [ -n "${OWNER:-}" ] && [ -n "${OWNERPASS:-}" ]; then
   IFS=, read -ra specs <<<"${BOTS:-}"

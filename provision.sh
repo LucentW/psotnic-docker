@@ -17,4 +17,5 @@ for spec in "$@"; do
   send ".+bot $name -"; send ".chpass $name $pass"; send ".chattr $name +${role:-s}"
 done
 send ".save"; send ".bye"; sleep 1; kill $rd 2>/dev/null || true
-sed 's/\x1b\[[0-9;]*m//g' "$out" | tr -d '\000\r' | grep -aiE "account created|adding new bot|handle exits|changing|invalid|no perm|wrong|saved|conflict" || { echo "provision: nessuna risposta utile (login fallito?)" >&2; exit 1; }
+sed 's/\x1b\[[0-9;]*m//g' "$out" | tr -d '\000\r' | grep -aiE "account created|adding new bot|handle exits|changing|invalid|no perm|wrong|conflict" || true
+[ -s "$out" ] || { echo "provision: nessuna risposta dall'hub (login fallito?)" >&2; exit 1; }
