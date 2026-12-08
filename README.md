@@ -166,6 +166,7 @@ Tutto vive nel volume `/data`: sull'hub c'è `hub.ul` (la userlist: utenti, bot,
 | Sintomo | Causa / soluzione |
 |---|---|
 | `[!] Unsupported file format` (vecchie versioni) | Psotnic aveva rifiutato la config e l'errore era nascosto. Ora l'entrypoint mostra la riga `[-] ... Unknown host: ...`: di solito un host in `SERVERS`/`HUB` non si risolve (o manca la porta). Controlla nome, porta e DNS |
+| `WARN: xxx non si risolve, lo salto` | Un server in `SERVERS`/`ALT` non ha DNS: l'entrypoint riprova 3 volte e poi lo scarta, il bot parte con gli altri. Per `HUB` invece aspetta 30s e poi esce (con `restart: unless-stopped` Docker riprova da solo) |
 | `Lost ... (xxx: not a slave)` | Un leaf si collega all'hub. Fallo collegare a uno slave, o registralo come `:s` |
 | `wrong botpass` / `not a bot` | `NICK`/password diversi da quelli in `BOTS` sull'hub |
 | Connessione partyline muta | Troppe connessioni ravvicinate: il bot le scarta (anti-flood). Aspetta un minuto |
