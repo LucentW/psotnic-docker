@@ -123,7 +123,7 @@ Vedi [`docker-compose.example.yml`](docker-compose.example.yml): hub + slave + l
 | `HUB` | slave, leaf | `"ip porta password"`; per i leaf aggiungi `nome-dello-slave` |
 | `ALT` | leaf | Slave alternativi `"ip porta,ip porta"` se il principale cade |
 | `SERVERS` | tutti | Server IRC, separati da virgola: `"irc.a.org 6667,irc.b.org 6667 passwordserver"` |
-| `SSL_SERVERS` | tutti | Come `SERVERS` ma con SSL |
+| `SSL_SERVERS` | tutti | Come `SERVERS` ma con TLS (di solito porta `6697`): `"irc.example.org 6697"` |
 | `OWNERPASS` | hub | Password d'ingresso alla partyline (la prima che ti chiede) |
 | `OWNER`, `OWNER_PASS` | hub | Tuo utente e password (min. 8 caratteri), creato al primo avvio |
 | `BOTS` | hub | `"nome:pass:ruolo,nome2:pass2:ruolo"` con ruolo `s` (slave) o `l` (leaf) |
@@ -167,6 +167,7 @@ Tutto vive nel volume `/data`: sull'hub c'è `hub.ul` (la userlist: utenti, bot,
 |---|---|
 | `[!] Unsupported file format` (vecchie versioni) | Psotnic aveva rifiutato la config e l'errore era nascosto. Ora l'entrypoint mostra la riga `[-] ... Unknown host: ...`: di solito un host in `SERVERS`/`HUB` non si risolve (o manca la porta). Controlla nome, porta e DNS |
 | `WARN: xxx non si risolve, lo salto` | Un server in `SERVERS`/`ALT` non ha DNS: l'entrypoint riprova 3 volte e poi lo scarta, il bot parte con gli altri. Per `HUB` invece aspetta 30s e poi esce (con `restart: unless-stopped` Docker riprova da solo) |
+| Il bot è su ma **non si collega a IRC** (si connette e dopo ~25s cade) | Molte reti (es. **IRCnet**) rifiutano chi non ha identd con `K-lined: Enable identd or use SSL/TLS`, e in Docker non c'è identd. **Usa `SSL_SERVERS` con porta 6697** invece di `SERVERS` |
 | `Lost ... (xxx: not a slave)` | Un leaf si collega all'hub. Fallo collegare a uno slave, o registralo come `:s` |
 | `wrong botpass` / `not a bot` | `NICK`/password diversi da quelli in `BOTS` sull'hub |
 | Connessione partyline muta | Troppe connessioni ravvicinate: il bot le scarta (anti-flood). Aspetta un minuto |
